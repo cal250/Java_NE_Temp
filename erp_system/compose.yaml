@@ -14,6 +14,16 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     container_name: erp_mailpit
+    environment:
+      MP_SMTP_RELAY_HOST: ${MAIL_RELAY_HOST:-}
+      MP_SMTP_RELAY_PORT: ${MAIL_RELAY_PORT:-587}
+      MP_SMTP_RELAY_STARTTLS: ${MAIL_RELAY_STARTTLS:-true}
+      MP_SMTP_RELAY_AUTH: ${MAIL_RELAY_AUTH:-login}
+      MP_SMTP_RELAY_USERNAME: ${MAIL_RELAY_USERNAME:-}
+      MP_SMTP_RELAY_PASSWORD: ${MAIL_RELAY_PASSWORD:-}
+      MP_SMTP_RELAY_OVERRIDE_FROM: ${MAIL_RELAY_OVERRIDE_FROM:-}
+      MP_SMTP_RELAY_RETURN_PATH: ${MAIL_RELAY_RETURN_PATH:-}
+      MP_SMTP_RELAY_ALL: ${MAIL_RELAY_ALL:-false}
     ports:
       - "1025:1025"
       - "8025:8025"

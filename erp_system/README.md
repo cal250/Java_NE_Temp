@@ -83,17 +83,44 @@ spring.mail.properties.mail.smtp.auth=false
 spring.mail.properties.mail.smtp.starttls.enable=false
 ```
 
-For real email delivery, use environment variables instead of hardcoding
-credentials:
+For real delivery while preserving a local Mailpit copy, configure Mailpit as an
+SMTP relay. Spring Boot continues to send to Mailpit on `localhost:1025`.
+
+Copy the template:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Then edit `.env` and provide a newly generated Gmail app password:
 
 ```properties
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USERNAME=your_email@gmail.com
-MAIL_PASSWORD=your_gmail_app_password
-MAIL_SMTP_AUTH=true
-MAIL_STARTTLS=true
+MAIL_RELAY_HOST=smtp.gmail.com
+MAIL_RELAY_PORT=587
+MAIL_RELAY_STARTTLS=true
+MAIL_RELAY_AUTH=login
+MAIL_RELAY_USERNAME=your-email@gmail.com
+MAIL_RELAY_PASSWORD=your-new-gmail-app-password
+MAIL_RELAY_OVERRIDE_FROM=your-email@gmail.com
+MAIL_RELAY_RETURN_PATH=your-email@gmail.com
+MAIL_RELAY_ALL=true
 ```
+
+Recreate Mailpit after changing `.env`:
+
+```powershell
+docker compose up -d --force-recreate mailpit
+```
+
+Delivery flow:
+
+```text
+Spring Boot -> Mailpit SMTP -> Mailpit local inbox
+                            -> Gmail SMTP relay -> real recipient inbox
+```
+
+The application notification `sent` flag means that Mailpit accepted the email.
+Mailpit performs real SMTP relay delivery after that handoff.
 
 ## Roles
 
@@ -337,7 +364,7 @@ Tests use an H2 in-memory database and do not require PostgreSQL.
 ## Notes
 
 - Do not put real passwords in `application.properties`.
-- Use Mailpit for local testing and real SMTP only when actual delivery is
-  required.
+- Use Mailpit for local testing. Enable its Gmail relay only when actual external
+  delivery is required.
 - Duplicate payroll is blocked by both service logic and a database unique
   constraint.
